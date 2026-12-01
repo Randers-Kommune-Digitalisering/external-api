@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 
 def _normalize_form_name(form_name: str) -> str:
-    return danish_to_ascii(form_name.replace(" ", "_").replace("-", "")).lower().removesuffix("__kopi__test")
+    return danish_to_ascii(form_name.strip(" ").replace(" ", "_").replace("-", "")).lower().removesuffix("__kopi__test")
 
 
 def _prepare_common_form_data(data: dict) -> dict:

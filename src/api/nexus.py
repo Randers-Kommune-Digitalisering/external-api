@@ -48,7 +48,7 @@ def post_hjaelpemiddel_to_db():
         return Response('Invalid date format; expected ISO 8601 date or datetime', status=400)
 
     # When xFlow attaches a 'blanket' to an email it replaces spaces with underscores and removes hyphens, as well as transforms Danish characters. So the pattern is matched here.
-    form_name = danish_to_ascii(data['formName'].replace(" ", "_").replace("-", "")).lower()
+    form_name = danish_to_ascii(data['formName'].strip(" ").replace(" ", "_").replace("-", "")).lower()
 
     # NOTE: for testing - TODO: remove
     if "kopi" in form_name and "test" in form_name:
