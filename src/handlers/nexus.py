@@ -174,7 +174,7 @@ def sel_114(data: dict) -> bool:
             device_name=device_name,
             reason_text=reason_text,
             type_text=type_text,
-            renewal_or_new_text=renewal_or_new_text or "",
+            renewal_or_new_text=renewal_or_new_text or "NY",
             **common_form_data,
         )
     except Exception:
@@ -196,7 +196,10 @@ def sel_114_indretning(data: dict) -> bool:
         common_form_data = _prepare_common_form_data(data)
         form_name = _normalize_form_name(data["formName"])
 
-        device_name = data.get("deviceName1")
+        device_1 = data.get("deviceName1")
+        device_2 = data.get("deviceName2")
+
+        device_name = f"{device_1}-{device_2}" if device_1 and device_2 else device_1
 
         form_doc_name = f"Ansøgning {device_name}"
         attachment_doc_name = f"Ansøgning Bilag {device_name}"
