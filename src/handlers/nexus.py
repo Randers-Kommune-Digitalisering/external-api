@@ -19,6 +19,14 @@ from utils.utils import danish_to_ascii
 
 logger = logging.getLogger(__name__)
 
+REASON_TEXT_MAX_LENGTH = 255  # reason_text is String(255) in models/nexus.py
+
+
+def _truncate(text: str | None, max_length: int) -> str | None:
+    if text and len(text) > max_length:
+        return text[:max(max_length - 3, 0)] + "..."
+    return text
+
 
 def _normalize_form_name(form_name: str) -> str:
     return danish_to_ascii(form_name.strip(" ").replace(" ", "_").replace("-", "")).lower().removesuffix("__kopi__test")
@@ -74,10 +82,14 @@ def personligt_hjaelpemiddel(data: dict) -> bool:
 
         renewal_or_new_text = data.get("newRenewal")
         formatted_form_date = common_form_data["form_date"].strftime("%d-%m-%Y")
-        reason_text = f"{formatted_form_date} - Digital ansøgning om {device_name}" if (device_name or "").replace(" ", "").strip() else f"{formatted_form_date} - Ansøgning om Personlig hjælpemiddel"
-        if len(common_form_data["attachments"]) > 0:
-            reason_text += " med bilag"
-        reason_text += f" {renewal_or_new_text}"
+        reason_suffix = " med bilag" if len(common_form_data["attachments"]) > 0 else ""
+        reason_suffix += f" {renewal_or_new_text}"
+        if (device_name or "").replace(" ", "").strip():
+            reason_prefix = f"{formatted_form_date} - Digital ansøgning om "
+            reason_text = reason_prefix + _truncate(device_name, REASON_TEXT_MAX_LENGTH - len(reason_prefix) - len(reason_suffix))
+        else:
+            reason_text = f"{formatted_form_date} - Ansøgning om Personlig hjælpemiddel"
+        reason_text += reason_suffix
 
         personligt_hjaelpemiddel = PersonligtHjaelpemiddel(
             form_doc_name=form_doc_name,
@@ -122,7 +134,7 @@ def sel_112_113_113b_116(data: dict) -> bool:
         attachment_doc_name = f"Ansøgning Bilag {device_name}"
 
         renewal_or_new_text = data.get("newRenewal")
-        reason_text = data.get("reason")
+        reason_text = _truncate(data.get("reason"), REASON_TEXT_MAX_LENGTH)
 
         form = form_model(
             form_doc_name=form_doc_name,
@@ -157,7 +169,7 @@ def sel_114(data: dict) -> bool:
         attachment_doc_name = f"Ansøgning Bilag {device_name}"
 
         renewal_or_new_text = data.get("newRenewal")
-        reason_text = data.get("reason")
+        reason_text = _truncate(data.get("reason"), REASON_TEXT_MAX_LENGTH)
         type1 = (data.get("type1") or "").strip()
         type2 = (data.get("type2") or "").strip()
 
@@ -205,7 +217,7 @@ def sel_114_indretning(data: dict) -> bool:
         attachment_doc_name = f"Ansøgning Bilag {device_name}"
 
         renewal_or_new_text = data.get("newRenewal")
-        reason_text = data.get("reason")
+        reason_text = _truncate(data.get("reason"), REASON_TEXT_MAX_LENGTH)
 
         form = SaerligIndretningAfBilKoerekort(
             form_doc_name=form_doc_name,
@@ -243,7 +255,7 @@ def hjaelpemiddel_barn(data: dict) -> bool:
 
     can_collect_data: bool = data.get("canCollectData", False) is True
     device_name = data.get("deviceName1") or "Hjælpemiddel til barn"
-    reason_text = data.get("reason") or "Digital ansøgning hjælpemiddel til barn"
+    reason_text = _truncate(data.get("reason"), REASON_TEXT_MAX_LENGTH) or "Digital ansøgning hjælpemiddel til barn"
 
     relation = data.get("relation") or ""
     on_behalf_of_relation = "Pårørende" if any(value in relation.lower() for value in ("forælder", "forældre")) else "Andre"
