@@ -139,6 +139,9 @@ with client.get_connection() as conn:
 ### Endpoints
 * Eksempel findes i [api_endpoints.py](src/api_endpoints.py), husk at aktivere i main.py
 
+### Nexus hjælpemidler og Airflow
+Efter en hjælpemiddelansøgning er gemt i databasen, starter `/nexus/hjaelpemiddel` Airflow-DAG'en `xflow_nexus_hjaelpemidler` via `/api/v1`. DAG-id kan ændres med `HJAELPEMIDDEL_DAG_ID`. `AIRFLOW_API_URL` er webserverens basis-URL (standard: `http://airflow-webserver:8080`), og `AIRFLOW_API_USER` er som standard `svc-airflow-api`. Konfigurer `AIRFLOW_API_PASSWORD` som en sikker miljøvariabel. Send kun `source: external-api` i DAG-konfigurationen; ansøgningsdata bliver i databasen. Hvis Airflow-kaldet fejler, logges fejlen, men endpointet returnerer stadig succes for den allerede gemte ansøgning. En fejlet DAG-start skal derfor undersøges og håndteres særskilt.
+
 ### Skriv til filer
 * Hvis der skal skrives til filer skal det være på et eksternt mount
 * Eksempel til at test lokalt [docker-compose.yml](/docker-compose.yml#L18)

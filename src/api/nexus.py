@@ -1,12 +1,26 @@
 import logging
+import requests
 from flask import Response, request, Blueprint
 from datetime import datetime
 from utils.openid_integration import authorization_helper
 from handlers.nexus import HJAELPEMIDDEL_HANDLERS
+from utils.config import AIRFLOW_API_URL, AIRFLOW_API_USER, AIRFLOW_API_PASSWORD, HJAELPEMIDDEL_DAG_ID
 from utils.utils import danish_to_ascii
 
 logger = logging.getLogger(__name__)
 nexus_bp = Blueprint('nexus', __name__, url_prefix='/nexus')
+
+
+def _trigger_hjaelpemiddel_dag():
+    if not all((AIRFLOW_API_URL, AIRFLOW_API_USER, AIRFLOW_API_PASSWORD)):
+        raise ValueError("Airflow API configuration is missing")
+    response = requests.post(
+        f"{AIRFLOW_API_URL.rstrip('/')}/api/v1/dags/{HJAELPEMIDDEL_DAG_ID}/dagRuns",
+        auth=(AIRFLOW_API_USER, AIRFLOW_API_PASSWORD),
+        json={"conf": {"source": "external-api"}},
+        timeout=30,
+    )
+    response.raise_for_status()
 
 
 @nexus_bp.post('/hjaelpemiddel')
@@ -61,4 +75,8 @@ def post_hjaelpemiddel_to_db():
         is_added_to_db = HJAELPEMIDDEL_HANDLERS[form_name](data)
         if not is_added_to_db:
             return Response(f"Failed to add form '{form_name}' to the database", status=500)
+        try:
+            _trigger_hjaelpemiddel_dag()
+        except (ValueError, requests.RequestException):
+            logger.exception("Form saved to database but failed to trigger Airflow DAG")
         return Response(f"Form '{form_name}' successfully added to the database", status=200)
