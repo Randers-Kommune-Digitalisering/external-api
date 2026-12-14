@@ -74,13 +74,13 @@ class HjaelpemiddelTilBarn(HjaelpemiddelBase):
     __tablename__ = "hjaelpemiddel_til_barn"
 
 
-class StoetteTilBil(HjaelpemiddelBase):
-    __tablename__ = "stoette_til_bil"
-    type_text: Mapped[str] = mapped_column(String(255), nullable=False)
+# class StoetteTilBil(HjaelpemiddelBase):
+#     __tablename__ = "stoette_til_bil"
+#     type_text: Mapped[str] = mapped_column(String(255), nullable=False)
 
 
-class SaerligIndretningAfBilKoerekort(HjaelpemiddelBase):
-    __tablename__ = "saerlig_indretning_af_bil_koerekort"
+# class SaerligIndretningAfBilKoerekort(HjaelpemiddelBase):
+#     __tablename__ = "saerlig_indretning_af_bil_koerekort"
 
 
 class Boligindretning(HjaelpemiddelBase):
